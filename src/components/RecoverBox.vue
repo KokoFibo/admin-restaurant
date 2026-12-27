@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import Button from 'primevue/button';
+import Password from 'primevue/password';
 import { t } from '../lib/i18n';
 import { sb } from '../lib/supabase';
 import { endRecovery, toast } from '../store';
@@ -13,7 +15,7 @@ async function submit() {
 <template>
   <section class="panel box"><h2>{{ t('Buat kata sandi baru') }}</h2>
     <form @submit.prevent="submit">
-      <label>{{ t('Kata sandi baru (8–72 karakter)') }}<input v-model="p1" type="password" minlength="8" maxlength="72" required autocomplete="new-password" /></label>
-      <label>{{ t('Ulangi kata sandi') }}<input v-model="p2" type="password" minlength="8" maxlength="72" required autocomplete="new-password" /></label>
-      <p class="err">{{ msg }}</p><button class="btn" type="submit">{{ t('Simpan') }}</button></form></section>
+      <label>{{ t('Kata sandi baru (8–72 karakter)') }}<Password v-model="p1" :feedback="false" toggleMask minlength="8" maxlength="72" required autocomplete="new-password" /></label>
+      <label>{{ t('Ulangi kata sandi') }}<Password v-model="p2" :feedback="false" toggleMask minlength="8" maxlength="72" required autocomplete="new-password" /></label>
+      <p class="err">{{ msg }}</p><Button :label="t('Simpan')" icon="pi pi-check" type="submit" /></form></section>
 </template>

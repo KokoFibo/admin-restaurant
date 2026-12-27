@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import Button from 'primevue/button';
+import InputText from 'primevue/inputtext';
+import Password from 'primevue/password';
+import SelectButton from 'primevue/selectbutton';
 import { t, applyLang, lang } from '../lib/i18n';
 import ThemeToggle from './ThemeToggle.vue';
 import { forgotApi } from '../lib/api';
 import { login } from '../store';
 import { configured } from '../lib/supabase';
 const email = ref(''), pw = ref(''), msg = ref(''), busy = ref(false), forgot = ref(false), sent = ref(false);
+const langOptions = computed(() => [{ value: 'id', label: 'ID' }, { value: 'en', label: 'EN' }]);
 /** Pesan login menurut penyebab sebenarnya (kesalahan teknis tidak lagi disamarkan sebagai "kata sandi salah"). */
 function reason(e: any): string {
   const code = String(e?.code || ''), m = String(e?.message || '');
@@ -28,24 +33,25 @@ async function sendReset() { busy.value = true; msg.value = ''; await forgotApi(
 <template>
   <section class="panel box">
     <div class="row" style="justify-content:space-between"><h2>{{ t('Admin Menu') }}</h2>
-      <span class="langsw"><button type="button" :class="{ on: lang === 'id' }" @click="applyLang('id')">ID</button><button type="button" :class="{ on: lang === 'en' }" @click="applyLang('en')">EN</button></span> <ThemeToggle /></div>
+      <SelectButton :modelValue="lang" :options="langOptions" optionLabel="label" optionValue="value" :allowEmpty="false"
+        size="small" :aria-label="t('Bahasa')" @update:modelValue="applyLang" /> <ThemeToggle /></div>
     <template v-if="!forgot">
       <p class="muted">{{ t('Masuk untuk mengelola menu restoran.') }}</p>
       <p v-if="!configured" class="err">{{ t('Konfigurasi belum lengkap: PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY tidak terbaca saat build. Isi di Cloudflare Pages lalu deploy ulang.') }}</p>
       <form @submit.prevent="submit">
-        <label><span>Email</span><input v-model="email" type="email" required autocomplete="username" /></label>
-        <label><span>{{ t('Kata sandi') }}</span><input v-model="pw" type="password" required autocomplete="current-password" /></label>
-        <button class="btn" type="submit" :disabled="busy">{{ t('Masuk') }}</button><p class="err">{{ msg }}</p>
+        <label><span>Email</span><InputText v-model="email" type="email" required autocomplete="username" /></label>
+        <label><span>{{ t('Kata sandi') }}</span><Password v-model="pw" :feedback="false" toggleMask required autocomplete="current-password" /></label>
+        <Button :label="t('Masuk')" icon="pi pi-sign-in" type="submit" :loading="busy" /><p class="err">{{ msg }}</p>
       </form>
-      <p class="muted"><a href="#" @click.prevent="forgot = true; sent = false">{{ t('Lupa kata sandi? (khusus Owner)') }}</a></p>
-      <p class="muted"><a href="#daftar">{{ t('Belum punya restoran? Daftar') }}</a></p>
+      <p class="muted"><Button type="button" :label="t('Lupa kata sandi? (khusus Owner)')" variant="link" @click="forgot = true; sent = false" /></p>
+      <p class="muted"><Button as="a" href="#daftar" :label="t('Belum punya restoran? Daftar')" variant="link" /></p>
     </template>
     <template v-else>
       <p class="muted">{{ t('Khusus Owner. Masukkan email Anda; jika terdaftar sebagai Owner, tautan untuk membuat kata sandi baru akan dikirim. Staf yang lupa kata sandi: minta Owner restoran untuk meresetnya.') }}</p>
-      <form v-if="!sent" @submit.prevent="sendReset"><label><span>Email</span><input v-model="email" type="email" required autocomplete="username" /></label>
-        <button class="btn" type="submit" :disabled="busy">{{ t('Kirim tautan') }}</button></form>
+      <form v-if="!sent" @submit.prevent="sendReset"><label><span>Email</span><InputText v-model="email" type="email" required autocomplete="username" /></label>
+        <Button :label="t('Kirim tautan')" icon="pi pi-send" type="submit" :loading="busy" /></form>
       <p v-else class="hint">{{ t('Jika email itu terdaftar sebagai Owner, tautan reset sudah dikirim. Periksa kotak masuk dan spam.') }}</p>
-      <p class="muted"><a href="#" @click.prevent="forgot = false">{{ t('← Kembali masuk') }}</a></p>
+      <p class="muted"><Button type="button" :label="t('← Kembali masuk')" variant="link" @click="forgot = false" /></p>
     </template>
   </section>
 </template>

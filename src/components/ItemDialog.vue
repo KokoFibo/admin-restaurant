@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
+import Button from 'primevue/button';
+import Checkbox from 'primevue/checkbox';
+import InputNumber from 'primevue/inputnumber';
+import Select from 'primevue/select';
+import Slider from 'primevue/slider';
 import { t } from '../lib/i18n';
 import { sb, media } from '../lib/supabase';
 import { uploadImage, deleteImage, translate, trErr } from '../lib/api';
@@ -11,6 +16,9 @@ const m = ref<any>(), it = ref<any>(null), msg = ref(''), saving = ref(false), h
 const f = reactive<any>({ cat: '', price: 0, opts: {}, spicy: false, level: 1, vis: true, sold: false, lock: false, tr: {} as Record<string, Tr> });
 let orig = { n: '', s: '', d: '', b: '' }, reviewed = false, aiFilled = false;
 const photo = ref<HTMLImageElement | null>(null), px = ref(50), py = ref(50), prev = ref<HTMLCanvasElement>();
+const photoEl = ref<HTMLInputElement>();
+const catOptions = computed(() => S.cats.map((c: any) => ({ value: c.id, label: catName(c.id) })));
+const levelOptions = [1, 2, 3, 4, 5].map(n => ({ value: n, label: String(n) }));
 const opts = () => optionMeta().filter(o => o[0] !== 'is_spicy' && enabled(o[0]));
 
 defineExpose({
@@ -77,14 +85,14 @@ async function submit() {
   <Modal ref="m"><form @submit.prevent="submit">
     <h3>{{ it ? t('Ubah menu') : t('Tambah menu') }}</h3>
     <div class="grid2">
-      <label>{{ t('Kategori') }}<select v-model="f.cat"><option v-for="c in S.cats" :key="c.id" :value="c.id">{{ catName(c.id) }}</option></select></label>
-      <label>{{ t('Harga (Rupiah)') }}<input v-model="f.price" type="number" min="0" step="1000" required /></label>
+      <label>{{ t('Kategori') }}<Select v-model="f.cat" :options="catOptions" optionLabel="label" optionValue="value" /></label>
+      <label>{{ t('Harga (Rupiah)') }}<InputNumber v-model="f.price" :min="0" :step="1000" :useGrouping="true" required /></label>
     </div>
     <div class="checks">
-      <label v-for="o in opts()" :key="o[0]"><input v-model="f.opts[o[0]]" type="checkbox" /> {{ o[1] }}</label>
-      <template v-if="enabled('is_spicy')"><label><input v-model="f.spicy" type="checkbox" /> {{ t('Pedas') }}</label>
-        <label v-show="f.spicy">{{ t('Tingkat kepedasan') }} <select v-model="f.level"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></label></template>
-      <label><input v-model="f.vis" type="checkbox" /> {{ t('Tampilkan di website') }}</label><label><input v-model="f.sold" type="checkbox" /> {{ t('Habis') }}</label>
+      <label v-for="o in opts()" :key="o[0]"><Checkbox v-model="f.opts[o[0]]" binary /> {{ o[1] }}</label>
+      <template v-if="enabled('is_spicy')"><label><Checkbox v-model="f.spicy" binary /> {{ t('Pedas') }}</label>
+        <label v-show="f.spicy">{{ t('Tingkat kepedasan') }} <Select v-model="f.level" :options="levelOptions" optionLabel="label" optionValue="value" /></label></template>
+      <label><Checkbox v-model="f.vis" binary /> {{ t('Tampilkan di website') }}</label><label><Checkbox v-model="f.sold" binary /> {{ t('Habis') }}</label>
     </div>
     <fieldset v-for="(code, idx) in S.TL" :key="code" @input="idx === 1 && secInput($event)">
       <legend>{{ lim(code).name_native }} {{ idx === 0 ? t('— bahasa utama') : t('— terjemahan AI (bisa diedit)') }}</legend>
@@ -92,14 +100,16 @@ async function submit() {
       <Field v-model="f.tr[code].short" :label="t('Deskripsi singkat')" :max="lim(code).max_short" :rows="3" />
       <Field v-model="f.tr[code].detail" :label="t('Detail menu (opsional — tampil saat kartu di-hover)')" :max="lim(code).max_detail" :rows="5" />
       <Field v-model="f.tr[code].badge" :label="t('Label (opsional, mis. &quot;Pilihan Chef&quot;)')" :max="40" />
-      <div v-if="idx > 0" class="checks"><label><input v-model="f.lock" type="checkbox" /> {{ t('Kunci terjemahan (tidak ditimpa otomatis)') }}</label><button type="button" class="btn ghost" @click="retranslate">{{ t('Terjemahkan ulang') }}</button></div>
+      <div v-if="idx > 0" class="checks"><label><Checkbox v-model="f.lock" binary /> {{ t('Kunci terjemahan (tidak ditimpa otomatis)') }}</label><Button type="button" :label="t('Terjemahkan ulang')" icon="pi pi-refresh"
+        severity="secondary" variant="outlined" size="small" @click="retranslate" /></div>
     </fieldset>
     <fieldset v-if="S.T?.menu_display !== 'text'"><legend>{{ t('Foto') }}</legend>
       <img v-if="it?.image_key && !photo" id="oldImg" alt="" :src="media(it.image_key)" /><canvas v-show="photo" id="prev" ref="prev" width="320" height="240" />
-      <input type="file" accept="image/*" @change="onPhoto" />
-      <div v-if="photo" class="grid2"><label>{{ t('Geser kiri-kanan') }}<input v-model.number="px" type="range" min="0" max="100" /></label><label>{{ t('Geser atas-bawah') }}<input v-model.number="py" type="range" min="0" max="100" /></label></div>
+      <input ref="photoEl" type="file" accept="image/*" hidden @change="onPhoto" /><Button type="button" :label="t('Pilih foto')" icon="pi pi-upload"
+        severity="secondary" variant="outlined" @click="photoEl?.click()" />
+      <div v-if="photo" class="grid2"><label>{{ t('Geser kiri-kanan') }}<Slider v-model="px" :min="0" :max="100" /></label><label>{{ t('Geser atas-bawah') }}<Slider v-model="py" :min="0" :max="100" /></label></div>
       <p class="hint">{{ hint }}</p></fieldset>
     <p class="err">{{ msg }}</p>
-    <div class="row"><button type="button" class="btn ghost" @click="m.close()">{{ t('Batal') }}</button><button type="submit" class="btn vm" :disabled="saving">{{ t('Simpan') }}</button></div>
+    <div class="row dialog-actions"><Button type="button" :label="t('Batal')" severity="secondary" variant="outlined" @click="m.close()" /><Button type="submit" :label="t('Simpan')" icon="pi pi-check" :disabled="saving" /></div>
   </form></Modal>
 </template>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import Button from 'primevue/button';
+import Checkbox from 'primevue/checkbox';
+import InputText from 'primevue/inputtext';
+import RadioButton from 'primevue/radiobutton';
+import Select from 'primevue/select';
 import { t } from '../lib/i18n';
 import { purgeApi } from '../lib/api';
 import { S, boot } from '../store';
@@ -11,6 +16,7 @@ type Step = 'choose' | 'review' | 'running' | 'done';
 const step = ref<Step>('choose'), scope = ref<'tenant' | 'all'>('tenant'), pick = ref(''), pv = ref<any>(null);
 const typed = ref(''), delUsers = ref(false), delImages = ref(true), msg = ref(''), prog = ref(''), busy = ref(false);
 const out = ref<any>(null), prefixes = ref<string[]>([]), imgDel = ref(0), imgFail = ref(0), imgErr = ref('');
+const tenantOptions = computed(() => S.tenants.map((x: any) => ({ value: x.id, label: x.slug })));
 
 function open() {
   step.value = 'choose'; scope.value = 'tenant'; pick.value = S.tid; pv.value = null; typed.value = ''; delUsers.value = false; delImages.value = true;
@@ -60,17 +66,18 @@ const onCancel = (ev: Event) => { if (step.value === 'running') ev.preventDefaul
 <template>
   <div class="panel dz"><h3>{{ t('Hapus data tenant') }} <small class="muted">{{ t('(hanya Super Admin)') }}</small></h3>
     <p class="hint">{{ t('Menghapus restoran beserta semua data turunannya: menu, kategori, meja, pesanan, banner, teks & foto website, domain, langganan, dan foto di penyimpanan. Tidak bisa dibatalkan.') }}</p>
-    <div class="row"><button class="btn vm" type="button" @click="open">{{ t('Hapus data tenant…') }}</button></div>
+    <div class="row dialog-actions"><Button :label="t('Hapus data tenant…')" icon="pi pi-trash" severity="danger" type="button" @click="open" /></div>
     <Modal ref="m" @close="onClose" @cancel="onCancel"><div class="purge">
       <h3>{{ t('Hapus data tenant') }}</h3>
 
       <template v-if="step === 'choose'">
         <fieldset><legend>{{ t('Yang dihapus') }}</legend>
-          <label class="rad"><input v-model="scope" type="radio" value="tenant" /> {{ t('Satu tenant tertentu') }}</label>
-          <select v-if="scope === 'tenant'" v-model="pick"><option v-for="x in S.tenants" :key="x.id" :value="x.id">{{ x.slug }}</option></select>
-          <label class="rad"><input v-model="scope" type="radio" value="all" /> {{ t('SEMUA tenant ({0} restoran)', S.tenants.length) }}</label></fieldset>
+          <label class="rad"><RadioButton v-model="scope" value="tenant" name="purge-scope" /> {{ t('Satu tenant tertentu') }}</label>
+          <Select v-if="scope === 'tenant'" v-model="pick" :options="tenantOptions" optionLabel="label" optionValue="value" :aria-label="t('Restoran')" />
+          <label class="rad"><RadioButton v-model="scope" value="all" name="purge-scope" /> {{ t('SEMUA tenant ({0} restoran)', S.tenants.length) }}</label></fieldset>
         <p class="err">{{ msg }}</p>
-        <div class="row"><button type="button" class="btn ghost" @click="m.close()">{{ t('Batal') }}</button><button type="button" class="btn" :disabled="busy || (scope === 'tenant' && !pick)" @click="review">{{ busy ? t('Memeriksa…') : t('Lihat yang akan dihapus') }}</button></div>
+        <div class="row dialog-actions"><Button type="button" :label="t('Batal')" severity="secondary" variant="outlined" @click="m.close()" /><Button type="button"
+          :label="busy ? t('Memeriksa…') : t('Lihat yang akan dihapus')" icon="pi pi-search" :disabled="busy || (scope === 'tenant' && !pick)" @click="review" /></div>
       </template>
 
       <template v-else-if="step === 'review' && pv">
@@ -80,14 +87,15 @@ const onCancel = (ev: Event) => { if (step.value === 'running') ev.preventDefaul
           <tr v-if="pv.tenants.length > 1"><td><b>{{ t('Total') }}</b></td><td><b>{{ totals.orders }}</b></td><td><b>{{ totals.menu }}</b></td><td><b>{{ totals.cats }}</b></td><td><b>{{ totals.tables }}</b></td><td><b>{{ totals.members }}</b></td></tr></tbody></table></div>
         <p class="hint">{{ t('Ikut terhapus: terjemahan, teks & foto website, banner, domain, langganan, pemakaian AI.') }}</p>
 
-        <label class="rad"><input v-model="delImages" type="checkbox" :disabled="!pv.images?.configured" /> {{ t('Hapus juga foto di penyimpanan (R2)') }} <span v-if="imgText" class="muted">— {{ imgText }}</span></label>
+        <label class="rad"><Checkbox v-model="delImages" binary :disabled="!pv.images?.configured" /> {{ t('Hapus juga foto di penyimpanan (R2)') }} <span v-if="imgText" class="muted">— {{ imgText }}</span></label>
         <p v-if="!pv.images?.configured" class="hint">{{ t('Penyimpanan foto (R2) belum dikonfigurasi di server, jadi foto tidak bisa dihapus dari sini.') }}</p>
-        <label v-if="pv.users.length" class="rad"><input v-model="delUsers" type="checkbox" /> {{ scope === 'all' ? t('Hapus juga semua akun login selain Super Admin ({0})', pv.users.length) : t('Hapus juga akun login yang hanya terkait tenant ini ({0})', pv.users.length) }}</label>
+        <label v-if="pv.users.length" class="rad"><Checkbox v-model="delUsers" binary /> {{ scope === 'all' ? t('Hapus juga semua akun login selain Super Admin ({0})', pv.users.length) : t('Hapus juga akun login yang hanya terkait tenant ini ({0})', pv.users.length) }}</label>
         <p v-if="pv.users.length" class="hint">{{ pv.users.slice(0, 8).join(', ') }}{{ pv.users.length > 8 ? ' ' + t('dan {0} lainnya', pv.users.length - 8) : '' }}. {{ t('Akun Super Admin dan akun Anda tidak pernah ikut terhapus.') }}</p>
 
-        <label>{{ t('Untuk melanjutkan, ketik {0}', pv.confirm) }}<input v-model="typed" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder="pv.confirm" /></label>
+        <label>{{ t('Untuk melanjutkan, ketik {0}', pv.confirm) }}<InputText v-model="typed" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder="pv.confirm" /></label>
         <p class="err">{{ msg }}</p>
-        <div class="row"><button type="button" class="btn ghost" @click="step = 'choose'">{{ t('Kembali') }}</button><button type="button" class="btn vm" :disabled="!ready" @click="run">{{ scope === 'all' ? t('Hapus SEMUA tenant') : t('Hapus tenant ini') }}</button></div>
+        <div class="row dialog-actions"><Button type="button" :label="t('Kembali')" icon="pi pi-arrow-left" severity="secondary" variant="outlined" @click="step = 'choose'" /><Button
+          type="button" :label="scope === 'all' ? t('Hapus SEMUA tenant') : t('Hapus tenant ini')" icon="pi pi-trash" severity="danger" :disabled="!ready" @click="run" /></div>
       </template>
 
       <template v-else-if="step === 'running'"><p class="muted">{{ prog }}</p><p class="hint">{{ t('Jangan tutup halaman ini sampai selesai.') }}</p></template>
@@ -96,8 +104,9 @@ const onCancel = (ev: Event) => { if (step.value === 'running') ev.preventDefaul
         <p class="okmsg">{{ t('Selesai.') }} {{ t('{0} restoran, {1} pesanan, {2} menu, {3} akun dihapus.', out?.tenants ?? 0, out?.orders ?? 0, out?.menu_items ?? 0, out?.users ?? 0) }}</p>
         <p v-if="delImages && !imgErr" class="muted">{{ t('{0} foto dihapus.', imgDel) }}<span v-if="imgFail"> {{ t('{0} foto gagal dihapus.', imgFail) }}</span></p>
         <template v-if="imgErr"><p class="err">{{ t('Data sudah terhapus, tetapi penghapusan foto berhenti: {0}', imgErr) }}</p>
-          <div class="row"><button type="button" class="btn ghost" :disabled="busy" @click="retryImages">{{ busy ? prog : t('Ulangi hapus foto') }}</button></div></template>
-        <div class="row"><button type="button" class="btn" :disabled="busy" @click="m.close()">{{ t('Tutup') }}</button></div>
+          <div class="row"><Button type="button" :label="busy ? prog : t('Ulangi hapus foto')" icon="pi pi-refresh" severity="secondary" variant="outlined"
+            :disabled="busy" @click="retryImages" /></div></template>
+        <div class="row"><Button type="button" :label="t('Tutup')" icon="pi pi-times" :disabled="busy" @click="m.close()" /></div>
       </template>
     </div></Modal>
   </div>

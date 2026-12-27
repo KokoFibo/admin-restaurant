@@ -11,8 +11,11 @@
     "test:admin": "node scripts/test-admin.mjs"
   },
   "dependencies": {
+    "@primeuix/themes": "2.0.3",
     "@supabase/supabase-js": "^2.118.0",
     "aws4fetch": "^1.0.20",
+    "primeicons": "7.0.0",
+    "primevue": "4.5.5",
     "qrcode": "^1.5.4",
     "sortablejs": "^1.15.7",
     "vue": "^3.5.0"

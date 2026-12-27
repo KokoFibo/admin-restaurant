@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import Button from 'primevue/button';
+import SelectButton from 'primevue/selectbutton';
 import { t, rp } from '../lib/i18n';
 import { askConfirm, askPrompt } from '../lib/dialog';
 import { sb } from '../lib/supabase';
@@ -22,6 +24,10 @@ const sig = () => JSON.stringify(orders.value.map(o => [o.id, o.status, o.paymen
 const pendingList = computed(() => orders.value.filter(o => o.status === 'pending').sort((a, b) => a.created_at.localeCompare(b.created_at)));
 const list = computed(() => orders.value.filter(o => o.status !== 'pending' && (filter.value === 'all' || LIVE.includes(o.status))).sort((a, b) => (filter.value === 'all' ? b.created_at.localeCompare(a.created_at) : a.created_at.localeCompare(b.created_at))));
 const nActive = computed(() => orders.value.filter(o => LIVE.includes(o.status)).length);
+const filterOptions = computed(() => [
+  { label: `${t('Aktif')} (${nActive.value})`, value: 'active' },
+  { label: t('Semua (24 jam)'), value: 'all' },
+]);
 const itemsOf = (id: string) => items.value.filter(i => i.order_id === id);
 const nextLabel = (st: string) => ({ new: t('Proses'), preparing: t('Siap'), ready: t('Selesai') } as any)[st];
 const canNext = (o: any) => NEXT[o.status] && (can.pay() || (role() === 'kitchen' && ['new', 'preparing'].includes(o.status)) || (role() === 'service' && o.status === 'ready'));
@@ -54,9 +60,11 @@ onMounted(() => { loadOrders(); timer = setInterval(poll, 5000); }); onUnmounted
 <template>
   <div>
     <div class="bar row" style="justify-content:space-between;flex-wrap:wrap;gap:.5rem">
-      <span class="langsw"><button :class="{ on: filter === 'active' }" @click="filter = 'active'">{{ t('Aktif') }} ({{ nActive }})</button><button :class="{ on: filter === 'all' }" @click="filter = 'all'">{{ t('Semua (24 jam)') }}</button></span>
+      <SelectButton v-model="filter" :options="filterOptions" optionLabel="label" optionValue="value" :allowEmpty="false"
+        :aria-label="t('Filter pesanan')" />
       <span class="hint">{{ t('Diperbarui otomatis tiap 5 detik') }}</span>
-      <button v-if="can.staffOrder()" class="btn vm" type="button" @click="staffDlg.open()">{{ lbl('new_order', t('+ Pesanan baru')) }}</button></div>
+      <Button v-if="can.staffOrder()" :label="lbl('new_order', t('Pesanan baru'))" icon="pi pi-plus" type="button"
+        class="orders-new-btn" @click="staffDlg.open()" /></div>
     <StaffOrderDialog ref="staffDlg" @done="refresh" />
     <p v-if="role() === 'service' && billReqs.length" class="billbell">🔔 {{ t('Minta bill') }}: <b>{{ billReqs.map((x: any) => x.label).join(', ') }}</b></p>
     <p v-if="can.pay()" class="hint">{{ t('Pembayaran dicatat di tab Tagihan.') }}</p>
@@ -75,9 +83,10 @@ onMounted(() => { loadOrders(); timer = setInterval(poll, 5000); }); onUnmounted
           <p v-if="o.note" class="hint">📝 {{ o.note }}</p>
           <div class="oft"><b>{{ rp(totalOf(o)) }}</b>
             <span class="row" style="gap:.35rem">
-              <button v-if="o.pay_plan === 'prepay_qris'" @click="acceptPaid(o)">{{ lbl('payment_received', t('Pembayaran diterima')) }}</button>
-              <button v-else @click="accept(o)">{{ lbl('accept', t('Terima')) }}</button>
-              <button class="danger" @click="reject(o)">{{ lbl('reject', t('Tolak')) }}</button></span></div>
+              <Button v-if="o.pay_plan === 'prepay_qris'" :label="lbl('payment_received', t('Pembayaran diterima'))"
+                icon="pi pi-check-circle" size="small" @click="acceptPaid(o)" />
+              <Button v-else :label="lbl('accept', t('Terima'))" icon="pi pi-check" size="small" @click="accept(o)" />
+              <Button :label="lbl('reject', t('Tolak'))" severity="danger" variant="outlined" size="small" @click="reject(o)" /></span></div>
         </div>
       </div>
     </section>
@@ -93,10 +102,15 @@ onMounted(() => { loadOrders(); timer = setInterval(poll, 5000); }); onUnmounted
         <p v-if="o.status === 'rejected' && o.reject_reason" class="hint">{{ o.reject_reason }}</p>
         <div class="oft"><b v-if="can.pay()">{{ rp(o.total_idr) }}</b><span v-else />
           <span class="row" style="gap:.35rem;flex-wrap:wrap">
-            <button v-if="o.status === 'ready' && waAvailable(o)" @click="wa(o)">💬 {{ lbl('notify_customer', t('Kabari via WhatsApp')) }}</button>
-            <button v-if="canNext(o)" @click="status(o, NEXT[o.status])">{{ nextLabel(o.status) }}</button>
-            <button v-if="can.pay() && LIVE.includes(o.status)" class="danger" @click="cancel(o)">{{ t('Batal') }}</button>
-            <button v-if="can.pay() && (o.status === 'done' || (o.status === 'cancelled' && !isOnline(o)))" @click="status(o, 'new')">{{ t('Buka lagi') }}</button>
+            <Button v-if="o.status === 'ready' && waAvailable(o)" :label="lbl('notify_customer', t('Kabari via WhatsApp'))"
+              icon="pi pi-whatsapp" severity="success" variant="outlined" size="small" @click="wa(o)" />
+            <Button v-if="canNext(o)" :label="nextLabel(o.status)" icon="pi pi-arrow-right" class="order-primary"
+              size="small" @click="status(o, NEXT[o.status])" />
+            <Button v-if="can.pay() && LIVE.includes(o.status)" :label="t('Batal')" severity="danger" variant="text" size="small"
+              @click="cancel(o)" />
+            <Button v-if="can.pay() && (o.status === 'done' || (o.status === 'cancelled' && !isOnline(o)))"
+              :label="t('Buka lagi')" icon="pi pi-replay" severity="secondary" variant="outlined" size="small"
+              @click="status(o, 'new')" />
 </span></div>
       </div>
       <p v-if="!list.length && !pendingList.length" class="muted">{{ t('Belum ada pesanan.') }}</p>

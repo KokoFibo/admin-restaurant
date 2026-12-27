@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
+import Button from 'primevue/button';
+import InputText from 'primevue/inputtext';
+import Select from 'primevue/select';
 import { t, rp } from '../lib/i18n';
 import { sb } from '../lib/supabase';
 import { S, can, toast, takeawayName } from '../store';
@@ -9,6 +12,7 @@ const emit = defineEmits<{ (e: 'done'): void }>();
 const m = ref<any>(), tables = ref<any[]>([]), menu = reactive<{ cats: any[]; items: any[] }>({ cats: [], items: [] }), qty = reactive<Record<string, number>>({});
 const tableId = ref(''), name = ref(''), note = ref(''), msg = ref(''), busy = ref(false), loading = ref(false), q = ref('');
 const tableOf = computed(() => tables.value.find(x => x.id === tableId.value));
+const tableOptions = computed(() => tables.value.map(x => ({ value: x.id, label: tableLabel(x) })));
 const isCounter = computed(() => tableOf.value?.kind === 'counter');
 const tableLabel = (x: any) => (x.kind === 'counter' ? takeawayName() : x.label) + (x.open_bill ? ' · ' + t('tagihan terbuka') : '');
 const lines = computed(() => menu.items.filter(i => qty[i.id] > 0));
@@ -49,28 +53,32 @@ defineExpose({ open });
       <h3>{{ t('Pesanan baru') }}</h3>
       <p v-if="loading" class="muted">{{ t('Memuat…') }}</p>
       <template v-else>
-        <label>{{ t('Meja') }}<select v-model="tableId" required><option v-for="x in tables" :key="x.id" :value="x.id">{{ tableLabel(x) }}</option></select></label>
+        <label>{{ t('Meja') }}<Select v-model="tableId" :options="tableOptions" optionLabel="label" optionValue="value" required /></label>
         <p v-if="tableOf?.open_bill" class="hint">{{ t('Pesanan ini akan masuk ke tagihan yang sedang terbuka di meja tersebut.') }}</p>
         <p v-else-if="isCounter" class="hint">{{ t('Setiap pesanan di sini menjadi tagihan tersendiri. Nama pelanggan wajib.') }}</p>
-        <label>{{ isCounter ? t('Nama pelanggan') : t('Nama pelanggan (opsional)') }}<input v-model="name" maxlength="60" :required="isCounter" /></label>
-        <input v-model="q" class="sodq" type="search" :placeholder="t('Cari menu…')" />
+        <label>{{ isCounter ? t('Nama pelanggan') : t('Nama pelanggan (opsional)') }}<InputText v-model="name" maxlength="60" :required="isCounter" /></label>
+        <InputText v-model="q" class="sodq" type="search" :placeholder="t('Cari menu…')" />
         <div class="sodmenu">
           <template v-for="c in menu.cats" :key="c.id">
             <template v-if="shown(c.id).length">
               <h4>{{ c.name }}</h4>
               <div v-for="i in shown(c.id)" :key="i.id" class="sodrow" :class="{ off: i.sold_out }">
                 <span>{{ i.name }}<small v-if="i.sold_out"> · {{ t('habis') }}</small><small v-else-if="can.price()"> · {{ rp(i.price) }}</small></span>
-                <span class="qtyc"><button type="button" :disabled="i.sold_out || !qty[i.id]" @click="bump(i.id, -1)" aria-label="−">−</button><output>{{ qty[i.id] || 0 }}</output><button type="button" :disabled="i.sold_out" @click="bump(i.id, 1)" aria-label="+">+</button></span>
+                <span class="qtyc"><Button type="button" icon="pi pi-minus" severity="secondary" variant="outlined" rounded size="small"
+                  :disabled="i.sold_out || !qty[i.id]" :aria-label="t('Kurangi jumlah')" @click="bump(i.id, -1)" /><output>{{ qty[i.id] || 0 }}</output><Button
+                  type="button" icon="pi pi-plus" severity="secondary" variant="outlined" rounded size="small" :disabled="i.sold_out"
+                  :aria-label="t('Tambah jumlah')" @click="bump(i.id, 1)" /></span>
               </div>
             </template>
           </template>
           <p v-if="!menu.items.length" class="muted">{{ t('Belum ada menu yang tampil.') }}</p>
         </div>
-        <label>{{ t('Catatan (opsional)') }}<input v-model="note" maxlength="200" /></label>
+        <label>{{ t('Catatan (opsional)') }}<InputText v-model="note" maxlength="200" /></label>
         <p v-if="count" class="sodsum"><b>{{ count }} {{ t('item') }}</b><b v-if="can.price()"> · {{ rp(total) }}</b></p>
       </template>
       <p class="err" role="alert">{{ msg }}</p>
-      <div class="row"><button type="button" class="btn ghost" @click="m.close()">{{ t('Batal') }}</button><button class="btn vm" type="submit" :disabled="busy || loading">{{ t('Kirim ke dapur') }}</button></div>
+      <div class="row dialog-actions"><Button type="button" :label="t('Batal')" severity="secondary" variant="outlined" @click="m.close()" /><Button
+        type="submit" :label="t('Kirim ke dapur')" icon="pi pi-send" :disabled="busy || loading" :loading="busy" /></div>
     </form>
   </Modal>
 </template>

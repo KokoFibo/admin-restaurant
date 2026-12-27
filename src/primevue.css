@@ -1,0 +1,166 @@
+/* PrimeVue edisi MIT: satu skala tinggi, radius, dan teks untuk semua kontrol. */
+:root{--control-h:2.75rem;--control-r:.7rem}
+.p-component{font-family:var(--sans)}
+.adm .p-button{font-family:var(--sans);font-weight:600;border-radius:var(--control-r);min-height:var(--control-h);max-width:100%;min-width:0}
+.adm .p-button.p-button-sm{min-height:var(--control-h);padding-block:.45rem;font-size:.82rem;border-radius:var(--control-r)}
+.adm .p-button .p-button-icon{font-size:.95rem}
+.adm .p-button .p-button-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.adm .p-inputtext,.adm .p-password-input,.adm .p-inputnumber-input,.adm .p-select-label,.adm .p-textarea{font-family:var(--sans);font-size:.92rem}
+.adm .p-inputtext,.adm .p-password-input,.adm .p-inputnumber-input{min-height:var(--control-h);padding:.62rem .75rem;border-radius:var(--control-r);background:var(--field);color:var(--ink)}
+.adm .p-textarea{min-height:var(--control-h);padding:.62rem .75rem;border-radius:var(--control-r);background:var(--field);color:var(--ink);resize:vertical}
+.adm .p-inputtext::placeholder,.adm .p-inputnumber-input::placeholder,.adm .p-textarea::placeholder{color:var(--ink2);opacity:.85}
+.adm .p-select{width:100%;min-width:0;max-width:100%;min-height:var(--control-h);border-radius:var(--control-r);background:var(--field);color:var(--ink)}
+.adm .p-select-label{display:flex;align-items:center;min-width:0;padding:.6rem .75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm .p-select-dropdown{width:var(--control-h);flex:none}
+.adm .p-inputnumber{width:100%;min-width:0}
+.adm .p-inputnumber-input{width:100%;font-variant-numeric:tabular-nums}
+.adm .p-password{width:100%;min-width:0}
+.adm .p-password-input{width:100%}
+.adm label>.p-inputtext,.adm label>.p-password,.adm label>.p-select,.adm label>.p-inputnumber,.adm label>.p-textarea{width:100%}
+.adm .p-colorpicker-preview{width:var(--control-h);height:var(--control-h);border-radius:var(--control-r)}
+.adm .color-field{display:flex;align-items:center;gap:.5rem;min-width:0}
+.adm .color-field .p-inputtext{flex:1 1 auto;min-width:0}
+.adm .p-slider{width:100%;margin:.45rem 0}
+.adm .p-checkbox,.adm .p-radiobutton{flex:none}
+.adm .p-toggleswitch{flex:none}
+.adm .box .p-button{width:100%;justify-content:center}
+.adm .p-selectbutton{display:inline-flex;flex-wrap:wrap;gap:.18rem;padding:.18rem;border:1px solid var(--line);border-radius:.85rem;background:var(--bg2);max-width:100%}
+.adm .p-selectbutton .p-togglebutton{min-height:var(--control-h);padding:.45rem .9rem;border:0;border-radius:var(--control-r);font:600 .82rem var(--sans);min-width:0}
+.adm .p-selectbutton .p-togglebutton .p-togglebutton-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.adm .p-selectbutton .p-togglebutton.p-togglebutton-checked{background:var(--jade);color:var(--bg)}
+.adm .p-menu .p-menu-item-link{min-height:var(--control-h);gap:.65rem}
+.adm .p-menu .p-menu-item-icon{width:1.15rem;font-size:.95rem}
+.adm .p-menu .p-menu-item-label{overflow-wrap:anywhere}
+.adm .p-menu .p-menuitem-danger .p-menu-item-link{color:var(--vm)}
+.adm .p-select-option{min-height:var(--control-h);overflow-wrap:anywhere}
+
+/* Header, tab, tema, dan menu profil tetap memakai kontrol PrimeVue. */
+.adm .tenant-select{width:auto;min-width:7rem;max-width:13rem}
+.adm .hd-lang .p-togglebutton{min-width:2.4rem;padding-inline:.55rem}
+.adm .themebtn.p-button{width:var(--control-h);height:var(--control-h);min-height:var(--control-h);padding:0;border:1px solid var(--line);color:var(--ink)}
+.adm .tabs .p-button{margin:0;border:1px solid var(--line);background:var(--bg2);color:var(--ink2);font:600 .85rem var(--sans);padding:.45rem 1.1rem}
+.adm .tabs .p-button.on{background:var(--jade);border-color:var(--jade);color:var(--bg)}
+.adm .subtabs .p-button{margin:0;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .85rem var(--sans);padding:.45rem .9rem}
+.adm .subtabs .p-button.on{background:var(--jade);border-color:var(--jade);color:var(--bg)}
+.adm .pm-btn.p-button{width:var(--control-h);height:var(--control-h);min-width:var(--control-h);min-height:var(--control-h);padding:0;overflow:hidden;border:2px solid var(--line2);border-radius:50%;background:var(--jade);color:var(--bg)}
+.adm .pm-btn.p-button .p-button-label{display:contents;padding:0}
+.adm .pm-item.p-button{width:100%;justify-content:flex-start;padding:.55rem .7rem;color:var(--ink);text-align:left}
+.adm .pm-item.p-button .p-button-label{font-weight:500}
+.adm .pm-item.out.p-button{color:var(--vm);font-weight:700}
+.adm .pm-mail.p-button{display:block;width:auto;max-width:100%;min-height:0;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;font:600 .85rem var(--sans)}
+.adm .pm-mail.p-button .p-button-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm .pm-mail.full.p-button .p-button-label{white-space:normal;overflow-wrap:anywhere}
+.adm .pm-pop .p-selectbutton{display:flex;width:calc(100% - 1.2rem);margin:.25rem .6rem .4rem}
+.adm .pm-pop .p-selectbutton .p-togglebutton{flex:1 1 0;padding-inline:.35rem}
+.adm .theme.p-button{justify-content:flex-start;gap:.6rem;min-height:3rem;padding:.55rem .7rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 .82rem var(--sans);text-align:left}
+.adm .theme.p-button.on{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade) inset}
+.adm .theme.p-button .p-button-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.adm .sbar .p-button{flex:none}
+
+/* File picker memakai tombol PrimeVue; input native hanya menjadi pemicu tersembunyi. */
+.adm .file-field{display:grid;gap:.4rem;min-width:0}
+.adm .field-label{font-size:.8rem;font-weight:600;color:var(--jade)}
+.adm .slider-fields{display:grid;gap:.55rem;flex:1 1 10rem;min-width:0}
+.adm .copyrow .p-inputtext{flex:1 1 13rem;width:auto;min-width:0}
+
+/* Teks panjang tidak boleh mendorong lebar layar. */
+.adm-shell,.adm .wrap,.adm .panel,.arow,.ocard,.bcard,.account-card,.pay-sheet,.settings,.purge{min-width:0;max-width:100%}
+.arow>div:not(.acts),.ocard,.bcard,.bord>*,.bfig>div>*,.account-card,.pay-sheet,.theme{min-width:0}
+.adm :is(h1,h2,h3,h4,p,li,dt,dd,legend,label,td,th,b,small,strong,.hint,.muted,.err,.paytag,.badge,.rolebadge){overflow-wrap:anywhere}
+.adm .p-button-label,.adm .p-menu-item-label,.adm .p-togglebutton-label,.adm .p-select-label{overflow-wrap:anywhere}
+/* Status pasif tetap terbaca: bedakan dengan latar/border, jangan menurunkan kontras teks. */
+.adm .arow.dim,.adm .bcard.dim,.adm .ocard.st-done,.adm .ocard.st-cancelled,.adm .ocard.st-rejected,.adm .ocard.st-expired,.adm .account-card.dim,.adm .bord.off,.adm .bhist li.off,.adm .sod .sodrow.off{opacity:1;background:color-mix(in srgb,var(--bg) 82%,var(--bg2))}
+.adm .panel label.swrow.dis{opacity:1;color:var(--ink2)}
+
+/* Navigasi bawah khusus ponsel. */
+.mobile-nav{display:none}
+.mobile-more-menu{width:min(17rem,calc(100vw - 1rem))}
+.settings-select-mobile{display:none!important}
+
+/* Daftar menu/kategori/meja: aksi utama tetap ringkas. */
+.arow .acts{align-items:center}
+.arow .acts .p-button{white-space:normal}
+.menu-star.p-button{min-width:var(--control-h);padding-inline:.55rem;font-size:1.15rem}
+.table-actions{gap:.55rem;flex-wrap:wrap}
+
+/* Akun: kartu di ponsel, tabel di desktop. */
+.account-cards{display:none}
+.accounts-table-desktop{display:table}
+.account-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:.2rem;flex-wrap:wrap}
+.account-card{display:grid;gap:.8rem;padding:.9rem;border:1px solid var(--line);border-radius:.85rem;background:var(--bg)}
+.account-card.dim{opacity:.68}
+.account-card-head{display:grid;gap:.5rem;min-width:0}
+.account-email{overflow-wrap:anywhere;font-size:.95rem}
+.account-meta{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.account-actions .p-button:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Tagihan: kartu bersih, pembayaran dalam lembar kustom. */
+.bill-primary-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bill-pay-btn{flex:1 1 11rem}
+.discount-row{gap:.35rem;flex-wrap:nowrap}
+.discount-input{width:9rem;max-width:100%}
+.dialog-actions{gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+.pay-sheet{display:grid;gap:1rem;min-width:0}
+.pay-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.pay-kicker{display:block;margin-bottom:.15rem;color:var(--ink2);font-size:.82rem}
+.pay-sheet-head h3{margin:0;font-size:1.35rem}
+.pay-total-box{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border:1px solid color-mix(in srgb,var(--jade) 28%,var(--line));border-radius:.85rem;background:color-mix(in srgb,var(--jade) 8%,var(--bg))}
+.pay-total-box span{color:var(--ink2);font-size:.84rem}
+.pay-total-box b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.pay-rows{display:grid;gap:.65rem}
+.pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.pay-row .p-select,.pay-row .p-inputnumber{flex:1 1 8.5rem;width:auto;min-width:0}
+.pay-row .p-button{flex:none}
+.pay-sheet .pstat{padding:.1rem 0}
+.pay-sheet-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.pay-confirm{flex:1 1 13rem}
+.pay-sheet-secondary{display:flex;justify-content:center;border-top:1px solid var(--line);padding-top:.65rem}
+
+@media(max-width:640px){
+  .adm .wrap{padding-bottom:calc(6.8rem + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(5.4rem + env(safe-area-inset-bottom,0px))}
+  .adm .tabs{display:none}
+  .adm .ah .tenant-select{order:3;margin-top:.5rem;width:auto;min-width:0;max-width:100%}
+  .adm .ah .themebtn{display:none}
+  .mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:stretch;padding:.3rem .35rem calc(.3rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 -10px 28px rgba(15,23,19,.12);backdrop-filter:blur(14px)}
+  .mobile-nav-cell{position:relative;flex:1 1 0;min-width:0}
+  .mobile-nav-item.p-button{width:100%;min-height:3.75rem;padding:.35rem .12rem;border:0;border-radius:.75rem;background:transparent;color:var(--ink2);box-shadow:none;flex-direction:column;gap:.2rem;line-height:1}
+  .mobile-nav-item.p-button .p-button-icon{font-size:1.12rem}
+  .mobile-nav-item.p-button .p-button-label{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .68rem/1.15 var(--sans)}
+  .mobile-nav-item.p-button.on{background:color-mix(in srgb,var(--jade) 13%,transparent);color:var(--jade)}
+  .mobile-nav-badge{position:absolute;top:.15rem;left:calc(50% + .45rem);display:grid;place-items:center;min-width:1.15rem;height:1.15rem;padding:0 .25rem;border:2px solid var(--bg);border-radius:999px;background:var(--vm);color:#fff;font:700 .62rem/1 var(--sans);pointer-events:none}
+  .bar.row{align-items:stretch}
+  .bar>.p-selectbutton,.bar>.orders-new-btn{width:100%}
+  .bar>.p-selectbutton .p-togglebutton{flex:1 1 0}
+  .orders-new-btn{justify-content:center}
+  .ocard .oft{align-items:stretch}
+  .ocard .oft>.row{width:100%}
+  .ocard .oft .p-button{flex:1 1 auto;min-height:2.75rem}
+  .ocard .oft .order-primary{order:-1;flex-basis:100%;justify-content:center}
+  .arow{gap:.7rem}
+  .arow .acts{width:100%;justify-content:flex-start}
+  .arow .acts>.p-button:not(.p-button-icon-only){flex:1 1 auto;min-height:2.75rem}
+  .arow .acts>.p-button-icon-only{flex:0 0 2.75rem;min-height:2.75rem}
+  .table-actions>.p-button{flex:1 1 9rem}
+  .account-cards{display:grid;gap:.7rem}
+  .accounts-table-desktop{display:none}
+  .settings-select-mobile{display:flex!important;width:100%;margin-bottom:1rem}
+  .settings-tabs-desktop{display:none!important}
+  .discount-row{width:100%;justify-content:space-between}
+  .discount-input{flex:1 1 8rem}
+  .bill-primary-actions>.p-button{flex:1 1 10rem}
+  .pay-row{align-items:stretch}
+  .pay-row .p-select,.pay-row .p-inputnumber{flex-basis:100%}
+  .pay-row .p-button:not(.p-button-icon-only){flex:1 1 auto}
+  .pay-sheet-actions .p-button{flex:1 1 100%}
+  .adm dialog.appdlg .appdlg-act .p-button{flex:1 1 0}
+  .adm .pm-pop{right:-.1rem}
+  .adm .dialog-actions>.p-button{flex:1 1 9rem}
+  .adm .discount-row>.p-button{flex:0 0 auto}
+  .adm .copyrow>.p-button{flex:1 1 auto}
+}
+
+@media(max-width:560px){
+  dialog:not(.appdlg){width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border:1px solid var(--line);border-radius:18px 18px 0 0;padding:1.15rem 1rem calc(1.15rem + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 50px rgba(10,14,12,.3)}
+}

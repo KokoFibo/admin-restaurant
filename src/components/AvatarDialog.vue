@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, shallowRef } from 'vue';
+import Button from 'primevue/button';
+import Slider from 'primevue/slider';
 import { t } from '../lib/i18n';
 import { sb } from '../lib/supabase';
 import { uploadAvatar, deleteAvatar } from '../lib/api';
@@ -8,6 +10,7 @@ import { S, toast } from '../store';
 import Modal from './Modal.vue';
 
 const m = ref<any>(), cv = ref<HTMLCanvasElement>(), px = ref(50), py = ref(50), msg = ref(''), busy = ref(false);
+const fileEl = ref<HTMLInputElement>();
 const img = shallowRef<HTMLImageElement | null>(null);
 defineExpose({ open() { img.value = null; px.value = py.value = 50; msg.value = ''; m.value.open(); } });
 function pick(ev: Event) {
@@ -36,11 +39,14 @@ async function remove() {
 <template>
   <Modal ref="m"><form @submit.prevent="save">
     <h3>{{ t('Ubah foto profil') }}</h3>
-    <label>{{ t('Pilih foto') }}<input type="file" accept="image/*" @change="pick" /></label>
+    <div class="file-field"><span class="field-label">{{ t('Pilih foto') }}</span><input ref="fileEl" type="file" accept="image/*" hidden @change="pick" />
+      <Button type="button" :label="t('Pilih foto')" icon="pi pi-upload" severity="secondary" variant="outlined" @click="fileEl?.click()" /></div>
     <div v-if="img" class="avprev"><canvas ref="cv" width="256" height="256" />
-      <div style="display:grid;gap:.5rem;flex:1;min-width:10rem"><label>{{ t('Geser kiri–kanan') }}<input v-model.number="px" type="range" min="0" max="100" @input="draw" /></label><label>{{ t('Geser atas–bawah') }}<input v-model.number="py" type="range" min="0" max="100" @input="draw" /></label></div></div>
+      <div class="slider-fields"><label>{{ t('Geser kiri–kanan') }}<Slider v-model="px" :min="0" :max="100" @update:modelValue="draw" /></label><label>{{ t('Geser atas–bawah') }}<Slider v-model="py" :min="0" :max="100" @update:modelValue="draw" /></label></div></div>
     <p class="hint">{{ t('Foto dipotong persegi dan dikecilkan otomatis. Foto profil hanya untuk akun Anda.') }}</p>
     <p class="err" role="status">{{ msg }}</p>
-    <div class="row"><button v-if="S.avatar" type="button" class="btn ghost" :disabled="busy" @click="remove">{{ t('Hapus foto') }}</button><button type="button" class="btn ghost" @click="m.close()">{{ t('Batal') }}</button><button type="submit" class="btn vm" :disabled="busy || !img">{{ t('Simpan') }}</button></div>
+    <div class="row dialog-actions"><Button v-if="S.avatar" type="button" :label="t('Hapus foto')" icon="pi pi-trash" severity="danger"
+      variant="outlined" :disabled="busy" @click="remove" /><Button type="button" :label="t('Batal')" severity="secondary"
+      variant="outlined" @click="m.close()" /><Button type="submit" :label="t('Simpan')" icon="pi pi-check" :disabled="busy || !img" /></div>
   </form></Modal>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import Button from 'primevue/button';
 import QRCode from 'qrcode';
 import { t } from '../lib/i18n';
 import { qrList, siteBase } from '../store';
@@ -17,7 +18,8 @@ addEventListener('afterprint', () => document.body.classList.remove('printing'))
   <dialog id="qdlg" ref="d" @close="close">
     <p v-if="!ready" class="muted">{{ t('Membuat QR…') }}</p>
     <div v-else>
-      <div class="row noprint" style="justify-content:space-between"><h3>{{ t('QR meja') }}</h3><span><button class="btn" @click="print">{{ t('Cetak') }}</button> <button class="btn ghost" @click="d!.close()">{{ t('Tutup') }}</button></span></div>
+      <div class="row noprint" style="justify-content:space-between"><h3>{{ t('QR meja') }}</h3><span class="dialog-actions"><Button type="button" :label="t('Cetak')" icon="pi pi-print" @click="print" /><Button
+        type="button" :label="t('Tutup')" icon="pi pi-times" severity="secondary" variant="outlined" @click="d!.close()" /></span></div>
       <div class="qgrid"><div v-for="c in cards" :key="c.url" class="qcard"><b>{{ c.label }}</b><img :alt="'QR ' + c.label" :src="c.img" /><small>{{ c.url }}</small></div></div>
       <p v-if="!cards.length" class="muted">{{ t('Belum ada meja aktif.') }}</p>
     </div>

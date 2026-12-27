@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import Button from 'primevue/button';
+import Password from 'primevue/password';
 import { t } from '../lib/i18n';
 import { sb } from '../lib/supabase';
 import { usersApi } from '../lib/api';
@@ -20,8 +22,8 @@ async function submit() {
 <template>
   <Modal ref="m"><form @submit.prevent="submit">
     <h3>{{ target ? t('Ubah kata sandi') : t('Ubah kata sandi saya') }}</h3><p v-if="target" class="muted">{{ target.label }}</p>
-    <label>{{ t('Kata sandi baru (8–72 karakter)') }}<input v-model="p1" type="password" minlength="8" maxlength="72" required autocomplete="new-password" /></label>
-    <label>{{ t('Ulangi kata sandi') }}<input v-model="p2" type="password" minlength="8" maxlength="72" required autocomplete="new-password" /></label>
-    <p class="err">{{ msg }}</p><div class="row"><button type="button" class="btn ghost" @click="m.close()">{{ t('Batal') }}</button><button type="submit" class="btn vm">{{ t('Simpan') }}</button></div>
+    <label>{{ t('Kata sandi baru (8–72 karakter)') }}<Password v-model="p1" :feedback="false" toggleMask minlength="8" maxlength="72" required autocomplete="new-password" /></label>
+    <label>{{ t('Ulangi kata sandi') }}<Password v-model="p2" :feedback="false" toggleMask minlength="8" maxlength="72" required autocomplete="new-password" /></label>
+    <p class="err">{{ msg }}</p><div class="row dialog-actions"><Button type="button" :label="t('Batal')" severity="secondary" variant="outlined" @click="m.close()" /><Button type="submit" :label="t('Simpan')" icon="pi pi-check" /></div>
   </form></Modal>
 </template>
