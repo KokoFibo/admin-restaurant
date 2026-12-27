@@ -1,13 +1,25 @@
 import { createApp } from 'vue';
+import PrimeVue from 'primevue/config';
 import App from './App.vue';
+import 'primeicons/primeicons.css';
 import './styles.css';
+import './primevue.css';
+import { DaporaPreset } from './lib/primeTheme';
 import { initTheme } from './lib/theme';
 import { initWake } from './lib/wakelock';
 import { initAlert } from './lib/alert';
 import { installEvt, online, checkVersion } from './store';
 
 initTheme(); initWake(); initAlert();
-createApp(App).mount('#app');
+createApp(App)
+  .use(PrimeVue, {
+    ripple: true,
+    theme: {
+      preset: DaporaPreset,
+      options: { darkModeSelector: 'html[data-theme="dark"]' },
+    },
+  })
+  .mount('#app');
 
 // PWA: tombol "Pasang aplikasi", status koneksi, dan pemberitahuan versi baru
 addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); installEvt.value = e; });

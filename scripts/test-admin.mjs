@@ -59,4 +59,46 @@ console.log('\n[4] terjemahan EN lengkap');
   for (const f of src) { if (f.endsWith('admin-en.ts')) continue; for (const m of readFileSync(f, 'utf8').matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) { const k = m[1].replace(/\\'/g, "'").replace(/\\\\/g, '\\'); if (!have.has(k) && !k.includes('&quot;')) miss.add(k); } }
   ok('semua teks t() punya terjemahan Inggris', miss.size === 0, [...miss].slice(0, 5).join(' | '));
 }
+
+console.log('\n[5] PrimeVue edisi MIT tanpa dialog/toast bawaan library');
+{
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  ok('PrimeVue dikunci ke jalur MIT 4.5.5', pkg.dependencies?.primevue === '4.5.5' && pkg.dependencies?.['@primeuix/themes'] === '2.0.3');
+  const forbidden = src.flatMap(f => {
+    const s = readFileSync(f, 'utf8');
+    return [...s.matchAll(/from\s+['"]primevue\/(dialog|drawer|toast|confirmdialog|confirmpopup)['"]/g)].map(m => `${f}: ${m[1]}`);
+  });
+  ok('tidak memakai Dialog/Drawer/Toast/Confirm PrimeVue', forbidden.length === 0, forbidden.join(', '));
+  const app = readFileSync('src/App.vue', 'utf8');
+  ok('toast dan dialog konfirmasi tetap milik proyek', /id="toast"/.test(app) && /<DialogHost\s*\/>/.test(app));
+}
+
+console.log('\n[6] kontras teks utama (WCAG AA)');
+{
+  const css = readFileSync('src/styles.css', 'utf8');
+  const vars = block => Object.fromEntries([...block.matchAll(/--([\w-]+):(#[0-9a-fA-F]{6})/g)].map(m => [m[1], m[2]]));
+  const light = vars(css.match(/:root\{([^}]+)\}/)[1]), dark = vars(css.match(/html\[data-theme=dark\]\{([^}]+)\}/)[1]);
+  const lum = h => { const a = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const pairs = [['ink', 'bg'], ['ink', 'bg2'], ['ink2', 'bg'], ['ink2', 'bg2'], ['jade', 'bg'], ['jade', 'bg2'], ['vm', 'bg'], ['vm', 'bg2'], ['gold', 'bg'], ['gold', 'bg2'], ['bg', 'jade'], ['bg', 'vm']];
+  for (const [name, p] of [['terang', light], ['gelap', dark]]) {
+    const low = pairs.filter(([a, b]) => ratio(p[a], p[b]) < 4.5).map(([a, b]) => `${a}/${b} ${ratio(p[a], p[b]).toFixed(2)}`);
+    ok(`semua pasangan teks/latar utama mode ${name} ≥ 4,5:1`, low.length === 0, low.join(', '));
+  }
+  ok('tombol utama PrimeVue mode terang ≥ 4,5:1', ratio('#ffffff', '#2b5b47') >= 4.5);
+  ok('tombol utama PrimeVue mode gelap ≥ 4,5:1', ratio('#171F1B', '#93c2a8') >= 4.5);
+}
+
+console.log('\n[7] seluruh kontrol yang terlihat memakai PrimeVue');
+{
+  const native = [];
+  for (const f of src.filter(x => x.endsWith('.vue'))) {
+    const s = readFileSync(f, 'utf8'), template = (s.match(/<template>([\s\S]*)<\/template>/) || [])[1] || '';
+    for (const m of template.matchAll(/<(button|select|textarea)\b|<input\b[^>]*>/g)) {
+      if (m[0].startsWith('<input') && /\bhidden\b/.test(m[0])) continue;   // pemicu file picker tersembunyi
+      native.push(`${f}: ${m[1] || 'input'}`);
+    }
+  }
+  ok('tidak ada button/select/textarea/input native yang terlihat', native.length === 0, native.slice(0, 8).join(', '));
+}
 console.log(`\nHasil: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);

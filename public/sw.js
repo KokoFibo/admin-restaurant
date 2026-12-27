@@ -42,5 +42,4 @@ self.addEventListener('fetch', e => {
     if (p.startsWith('/icons/') || p === '/manifest.webmanifest') return e.respondWith(swr(SHELL, req));
     return;
   }
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(swr(ASSETS, req));
 });

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onMounted, reactive, ref, watch } from 'vue';
+import Button from 'primevue/button';
+import Checkbox from 'primevue/checkbox';
+import Slider from 'primevue/slider';
 import { t } from '../lib/i18n';
 import { sb, media } from '../lib/supabase';
 import { uploadImage, deleteImage, translate, trErr } from '../lib/api';
@@ -18,6 +21,7 @@ const FIELDS: { k: string; label: () => string; max: number; rows?: number }[] =
 const RATIO = 4 / 5;
 const f = reactive<any>({ tr: {}, lock: false }), imageKey = ref(''), removeImg = ref(false), msg = ref(''), saving = ref(false), loaded = ref(false);
 const photo = ref<HTMLImageElement | null>(null), px = ref(50), py = ref(50), prev = ref<HTMLCanvasElement>();
+const photoEl = ref<HTMLInputElement>();
 async function load() {
   const id = S.tid;
   const [tx, tr, im] = await Promise.all([sb.from('site_texts').select('id,key').eq('tenant_id', id), sb.from('site_text_translations').select('site_text_id,lang,value,is_locked').eq('tenant_id', id), sb.from('site_images').select('slot,image_key').eq('tenant_id', id)]);
@@ -61,16 +65,18 @@ async function save() {
     <fieldset><legend>{{ t('Foto hero') }}</legend>
       <img v-if="imageKey && !photo && !removeImg" :src="media(imageKey)" alt="" style="max-width:240px;border-radius:8px" /><p v-else-if="!photo" class="muted">{{ t('Memakai foto bawaan template.') }}</p>
       <canvas v-show="photo" ref="prev" width="240" height="300" style="border-radius:8px" />
-      <input type="file" accept="image/*" @change="onPhoto" />
-      <div v-if="photo" class="grid2"><label>{{ t('Geser kiri-kanan') }}<input v-model.number="px" type="range" min="0" max="100" /></label><label>{{ t('Geser atas-bawah') }}<input v-model.number="py" type="range" min="0" max="100" /></label></div>
-      <label v-if="imageKey && !photo" class="checks" style="display:flex"><input v-model="removeImg" type="checkbox" /> {{ t('Hapus foto ini (kembali ke foto bawaan)') }}</label>
+      <input ref="photoEl" type="file" accept="image/*" hidden @change="onPhoto" /><Button type="button" :label="t('Pilih foto')" icon="pi pi-upload"
+        severity="secondary" variant="outlined" @click="photoEl?.click()" />
+      <div v-if="photo" class="grid2"><label>{{ t('Geser kiri-kanan') }}<Slider v-model="px" :min="0" :max="100" /></label><label>{{ t('Geser atas-bawah') }}<Slider v-model="py" :min="0" :max="100" /></label></div>
+      <label v-if="imageKey && !photo" class="checks" style="display:flex"><Checkbox v-model="removeImg" binary /> {{ t('Hapus foto ini (kembali ke foto bawaan)') }}</label>
       <p class="hint">{{ t('Foto dipotong portrait 4:5 dan diubah ke WebP sebelum diunggah.') }}</p></fieldset>
-    <fieldset v-for="(code, idx) in S.TL" :key="code" @input="idx === 1 && secInput($event)">
+    <fieldset v-for="(code, idx) in S.TL" :key="code">
       <legend>{{ lim(code).name_native }} {{ idx === 0 ? t('— bahasa utama') : t('— terjemahan AI (bisa diedit)') }}</legend>
-      <Field v-for="x in FIELDS" :key="x.k" v-model="f.tr[code][x.k]" :label="x.label()" :max="x.max" :rows="x.rows" />
-      <div v-if="idx > 0" class="checks"><label><input v-model="f.lock" type="checkbox" /> {{ t('Kunci terjemahan (tidak ditimpa otomatis)') }}</label><button type="button" class="btn ghost" @click="aiFill">{{ t('Terjemahkan dari bahasa utama') }}</button></div>
+      <Field v-for="x in FIELDS" :key="x.k" v-model="f.tr[code][x.k]" :label="x.label()" :max="x.max" :rows="x.rows" @update:modelValue="idx === 1 && (f.lock = true)" />
+      <div v-if="idx > 0" class="checks"><label><Checkbox v-model="f.lock" binary /> {{ t('Kunci terjemahan (tidak ditimpa otomatis)') }}</label><Button type="button" :label="t('Terjemahkan dari bahasa utama')"
+        icon="pi pi-language" severity="secondary" variant="outlined" size="small" @click="aiFill" /></div>
     </fieldset>
-    <p class="err">{{ msg }}</p><div class="row"><button class="btn vm" type="submit" :disabled="saving">{{ t('Simpan') }}</button></div>
+    <p class="err">{{ msg }}</p><div class="row dialog-actions"><Button type="submit" :label="t('Simpan')" icon="pi pi-check" :disabled="saving" /></div>
   </form>
   <p v-else class="muted">{{ t('Memuat…') }}</p>
   </div>
